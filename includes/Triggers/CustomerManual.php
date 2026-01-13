@@ -28,9 +28,7 @@ class CustomerManual extends AbstractManual {
 	 * Constructor
 	 */
 	public function __construct() {
-		error_log( '[AW Customer Manual] CustomerManual constructor called' );
 		parent::__construct();
-		error_log( '[AW Customer Manual] CustomerManual constructor completed' );
 	}
 
 	/**
@@ -39,7 +37,6 @@ class CustomerManual extends AbstractManual {
 	 * @return string
 	 */
 	public function get_primary_data_type() {
-		error_log( '[AW Customer Manual] get_primary_data_type() called, returning: customer' );
 		return 'customer';
 	}
 
@@ -47,11 +44,9 @@ class CustomerManual extends AbstractManual {
 	 * Load admin details.
 	 */
 	public function load_admin_details() {
-		error_log( '[AW Customer Manual] load_admin_details() called' );
 		parent::load_admin_details();
 
 		$this->title = __( 'Manual - Customers', 'automatewoo' );
-		error_log( '[AW Customer Manual] Title set to: ' . $this->title );
 	}
 
 	/**

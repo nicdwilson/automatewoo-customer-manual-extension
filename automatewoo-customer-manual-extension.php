@@ -11,8 +11,6 @@
 
 defined( 'ABSPATH' ) || exit;
 
-error_log( '[AW Customer Manual] Plugin file loaded' );
-
 // Don't check for AutomateWoo at file load time - use hooks instead
 // The plugin file is loaded before AutomateWoo is initialized, so we'll register everything via hooks
 
@@ -33,33 +31,18 @@ class AW_Customer_Manual_Extension {
 	 * Add customer manual trigger via filter
 	 */
 	public static function add_customer_manual_trigger( $triggers ) {
-		error_log( '[AW Customer Manual] Filter called. Current triggers: ' . implode( ', ', array_keys( $triggers ) ) );
-		
 		// Ensure trigger class is loaded
 		$trigger_file = __DIR__ . '/includes/Triggers/CustomerManual.php';
-		error_log( '[AW Customer Manual] Trigger file path: ' . $trigger_file );
-		error_log( '[AW Customer Manual] Trigger file exists: ' . ( file_exists( $trigger_file ) ? 'YES' : 'NO' ) );
-		error_log( '[AW Customer Manual] Trigger class exists before require: ' . ( class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ? 'YES' : 'NO' ) );
 		
 		if ( file_exists( $trigger_file ) && ! class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ) {
-			error_log( '[AW Customer Manual] Loading trigger class file...' );
 			require_once $trigger_file;
-			error_log( '[AW Customer Manual] Trigger class exists after require: ' . ( class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ? 'YES' : 'NO' ) );
 		}
-		
-		// Check if AbstractManual is available
-		error_log( '[AW Customer Manual] AbstractManual class exists: ' . ( class_exists( 'AutomateWoo\Triggers\AbstractManual' ) ? 'YES' : 'NO' ) );
 		
 		// Register the trigger with the full class name
 		// Only register if the class exists
 		if ( class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ) {
 			$triggers['customer_manual'] = 'AW_Customer_Manual_Extension\Triggers\CustomerManual';
-			error_log( '[AW Customer Manual] Successfully registered customer_manual trigger' );
-		} else {
-			error_log( '[AW Customer Manual] ERROR: Trigger class does not exist, cannot register' );
 		}
-		
-		error_log( '[AW Customer Manual] Returning triggers: ' . implode( ', ', array_keys( $triggers ) ) );
 		
 		return $triggers;
 	}
@@ -217,17 +200,8 @@ if ( class_exists( 'AutomateWoo\RuleQuickFilters\Queries\AbstractQuery' ) ) {
 // Use plugins_loaded to ensure AutomateWoo is available, but register the filter regardless
 // The filter will check if classes are available when it runs
 add_action( 'plugins_loaded', function() {
-	error_log( '[AW Customer Manual] plugins_loaded hook fired (priority 5)' );
-	
-	// Check if AutomateWoo is loaded by checking for the main class or function
-	$aw_available = class_exists( 'AutomateWoo\AutomateWoo' ) || function_exists( 'AW' );
-	error_log( '[AW Customer Manual] AutomateWoo\AutomateWoo exists: ' . ( class_exists( 'AutomateWoo\AutomateWoo' ) ? 'YES' : 'NO' ) );
-	error_log( '[AW Customer Manual] AW() function exists: ' . ( function_exists( 'AW' ) ? 'YES' : 'NO' ) );
-	error_log( '[AW Customer Manual] AutomateWoo available: ' . ( $aw_available ? 'YES' : 'NO' ) );
-	
 	// Register the filter regardless - it will check for classes when it runs
 	// This ensures the filter is registered before Triggers::init() is called
-	error_log( '[AW Customer Manual] Registering automatewoo/triggers filter' );
 	add_filter( 'automatewoo/triggers', [ 'AW_Customer_Manual_Extension', 'add_customer_manual_trigger' ], 10 );
 	
 }, 5 ); // Priority 5 to run early, before AutomateWoo initializes
@@ -248,53 +222,18 @@ add_action( 'automatewoo_init', function() {
 
 // Load trigger class when AutomateWoo trigger classes are available
 add_action( 'plugins_loaded', function() {
-	error_log( '[AW Customer Manual] plugins_loaded hook fired (priority 20)' );
-	error_log( '[AW Customer Manual] AbstractManual exists: ' . ( class_exists( 'AutomateWoo\Triggers\AbstractManual' ) ? 'YES' : 'NO' ) );
-	
 	if ( class_exists( 'AutomateWoo\Triggers\AbstractManual' ) ) {
 		if ( ! class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ) {
-			error_log( '[AW Customer Manual] Loading trigger class in plugins_loaded hook' );
 			require_once __DIR__ . '/includes/Triggers/CustomerManual.php';
-			error_log( '[AW Customer Manual] Trigger class loaded: ' . ( class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ? 'YES' : 'NO' ) );
-		} else {
-			error_log( '[AW Customer Manual] Trigger class already exists' );
 		}
-	} else {
-		error_log( '[AW Customer Manual] AbstractManual not available yet in plugins_loaded' );
 	}
 }, 20 );
 
 // Also try loading on automatewoo_init as a fallback
 add_action( 'automatewoo_init', function() {
-	error_log( '[AW Customer Manual] automatewoo_init - ensuring trigger class is loaded' );
 	if ( class_exists( 'AutomateWoo\Triggers\AbstractManual' ) ) {
 		if ( ! class_exists( 'AW_Customer_Manual_Extension\Triggers\CustomerManual' ) ) {
-			error_log( '[AW Customer Manual] Loading trigger class in automatewoo_init hook' );
 			require_once __DIR__ . '/includes/Triggers/CustomerManual.php';
 		}
 	}
 }, 1 ); // Priority 1 to run very early
-
-// Debug: Log when automatewoo_init fires
-add_action( 'automatewoo_init', function() {
-	error_log( '[AW Customer Manual] automatewoo_init hook fired' );
-	
-	// Check what manual triggers are available
-	if ( class_exists( 'AutomateWoo\Triggers' ) ) {
-		$manual_triggers = \AutomateWoo\Triggers::get_manual_triggers();
-		error_log( '[AW Customer Manual] Manual triggers found: ' . count( $manual_triggers ) );
-		foreach ( $manual_triggers as $trigger ) {
-			if ( $trigger ) {
-				error_log( '[AW Customer Manual] - Trigger: ' . $trigger->get_name() . ' (Primary data type: ' . $trigger->get_primary_data_type() . ')' );
-			}
-		}
-		
-		// Check if our trigger is in the registry
-		$our_trigger = \AutomateWoo\Triggers::get( 'customer_manual' );
-		error_log( '[AW Customer Manual] customer_manual trigger in registry: ' . ( $our_trigger ? 'YES' : 'NO' ) );
-		if ( $our_trigger ) {
-			error_log( '[AW Customer Manual] customer_manual trigger class: ' . get_class( $our_trigger ) );
-			error_log( '[AW Customer Manual] customer_manual trigger primary data type: ' . $our_trigger->get_primary_data_type() );
-		}
-	}
-}, 5 );
